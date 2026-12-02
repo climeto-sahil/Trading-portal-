@@ -8,10 +8,14 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
-  // Dynamic API Base URL: in production browser, always use relative path '' to eliminate CORS
-  const API_BASE_URL = (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
-    ? ''
-    : (import.meta.env.VITE_API_URL || '');
+  // Use VITE_API_URL when configured for a separate backend host; fall back to same-origin ''
+  // when unset or when a localhost VITE_API_URL is accidentally bundled into a non-local deploy.
+  const configuredApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const isLocalApiUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configuredApiUrl);
+  const API_BASE_URL = !isLocalHost && isLocalApiUrl ? '' : configuredApiUrl;
 
   // Helper to make authenticated API requests
   const authFetch = async (url, options = {}) => {
@@ -145,8 +149,9 @@ export const AuthProvider = ({ children }) => {
       try {
         data = await res.json();
       } catch {
-        setAuthError('Backend not reachable. Deploy as Web Service (not Static Site) and ensure /api is running.');
-        return { success: false, message: 'Backend not reachable' };
+        const msg = 'Backend not reachable. Ensure the Web Service is running and VITE_API_URL points to your backend URL (if hosted separately).';
+        setAuthError(msg);
+        return { success: false, message: msg };
       }
 
       if (!res.ok || !data.success) {
@@ -204,7 +209,13 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify(userData),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok && !data.message) {
+        return {
+          success: false,
+          data: { message: 'Backend not reachable. Ensure the backend server is running.' },
+        };
+      }
       
       if (res.ok && data.success && data.token) {
         localStorage.setItem('trading_portal_token', data.token);
@@ -225,7 +236,13 @@ export const AuthProvider = ({ children }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok && !data.message) {
+        return {
+          success: false,
+          data: { message: 'Backend not reachable. Ensure the backend server is running.' },
+        };
+      }
       return { success: res.ok && data.success, data };
     } catch (err) {
       return {

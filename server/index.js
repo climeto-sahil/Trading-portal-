@@ -87,6 +87,14 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Ensure unknown /api routes always return JSON instead of HTML fallback
+app.use('/api', (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `API route not found: ${req.method} ${req.originalUrl}`,
+  });
+});
+
 // Serve React frontend whenever dist/ exists (Render / production)
 if (hasFrontendBuild) {
   app.use(express.static(distPath));
