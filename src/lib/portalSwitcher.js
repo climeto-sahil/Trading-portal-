@@ -9,7 +9,7 @@ const CLIMETO_API_URL = (typeof window !== 'undefined' && window.location.hostna
   ? 'https://api.climeto.in'
   : (import.meta.env.VITE_CLIMETO_API_URL || 'https://api.climeto.in');
 
-const CLIMETO_PORTAL_URL = import.meta.env.VITE_PORTAL_URL || 'https://portal.climeto.in';
+const CLIMETO_PORTAL_URL = import.meta.env.VITE_PORTAL_URL || 'https://www.climetoinside.in';
 
 export const FALLBACK_APPS = [
   {

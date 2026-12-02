@@ -253,6 +253,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = (redirectToPortal = false) => {
+    const isSsoSession = Boolean(localStorage.getItem('climeto_sso_raw_token'));
     localStorage.removeItem('trading_portal_token');
     localStorage.removeItem('trading_portal_user');
     localStorage.removeItem('climeto_sso_raw_token');
@@ -261,8 +262,8 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     setAuthError(null);
 
-    if (redirectToPortal) {
-      const portalUrl = import.meta.env.VITE_PORTAL_URL || 'https://portal.climeto.in';
+    if (redirectToPortal && isSsoSession) {
+      const portalUrl = import.meta.env.VITE_PORTAL_URL || 'https://www.climetoinside.in';
       window.location.href = `${portalUrl.replace(/\/$/, '')}?signedOut=1`;
     }
   };

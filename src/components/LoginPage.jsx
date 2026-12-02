@@ -358,7 +358,7 @@ export default function LoginPage({ onNavigateToSignup }) {
             <button
               type="button"
               onClick={() => {
-                const portalUrl = import.meta.env.VITE_PORTAL_URL || 'https://portal.climeto.in';
+                const portalUrl = import.meta.env.VITE_PORTAL_URL || 'https://www.climetoinside.in';
                 window.location.href = portalUrl;
               }}
               style={{
