@@ -145,7 +145,7 @@ export const login = async (req, res) => {
     const isEmail = cleanIdentifier.includes('@');
 
     const query = isEmail ? { email: cleanIdentifier } : { phone: String(rawIdentifier).trim() };
-    const user = await User.findOne(query).select('+password');
+    let user = await User.findOne(query).select('+password');
 
     let isMatch = false;
     if (user) {

@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     const response = await fetch(`${API_BASE_URL}${url}`, { ...options, headers });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (response.status === 401) {
       logout();

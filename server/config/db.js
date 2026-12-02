@@ -315,6 +315,10 @@ class InMemoryCollection {
     };
 
     doc.save = async () => {
+      if (this.name === 'User' && doc.password && !doc.password.startsWith('$2a$') && !doc.password.startsWith('$2b$')) {
+        const salt = await bcrypt.genSalt(10);
+        doc.password = await bcrypt.hash(doc.password, salt);
+      }
       const idx = this.docs.findIndex(d => d._id === doc._id);
       if (idx !== -1) {
         this.docs[idx] = { ...doc, updatedAt: new Date().toISOString() };
